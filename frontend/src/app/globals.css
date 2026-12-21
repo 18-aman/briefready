@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  }
+
+  html {
+    background-color: #f7f4ec;
+    color: #181c19;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Subtle paper grain background matching BriefReady editorial aesthetic */
+.bg-paper-canvas {
+  background-color: #f7f4ec;
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(27, 83, 64, 0.055), transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(217, 155, 38, 0.045), transparent 32%);
+}
+
+/* Accessible highlight pulse when clicking a decision row */
+@keyframes highlightPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(27, 83, 64, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(27, 83, 64, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(27, 83, 64, 0);
+  }
+}
+
+.quote-active-pulse {
+  animation: highlightPulse 0.9s ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote-active-pulse {
+    animation: none;
+  }
+}

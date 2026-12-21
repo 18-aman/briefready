@@ -1,0 +1,30 @@
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/.pytest_cache/
+**/__pycache__/
+*.py[cod]
+backend/.env
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/.env
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Test output
+frontend/test-results/
+frontend/playwright-report/
+backend/eval/results*.json
+*.tsbuildinfo
+
+# Office lock files
+~$*
+
+# Round 1 deck (kept out of the public repository)
+*.pptx
