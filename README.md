@@ -4,6 +4,10 @@
 
 Team ArgonX · Round 2 build (core MVP)
 
+**Live demo:** https://briefready-mocha-tau.vercel.app · **API health:** https://briefready-api-n1ry.onrender.com/health
+
+> The demo API runs on Render's free plan and sleeps when idle. If the first analysis is slow, wait about 50 seconds while it wakes up.
+
 BriefReady takes a raw client email or chat message, masks contact details in the browser, and works out which project decisions are **Confirmed**, **Unclear** or **Missing**. Every confirmed item links back to the client's exact words. It then drafts an editable brief and up to seven client questions, and updates both when the client replies.
 
 It runs in two modes:
