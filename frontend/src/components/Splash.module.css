@@ -1,0 +1,48 @@
+/* The CSS exit also releases the page when hydration is delayed. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  color: #f3fff9;
+  background: radial-gradient(ellipse at 50% 41%, #14574d, #092f32 52%, #061f24);
+  animation: exitIntro 2.4s both;
+}
+.splash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#a6f6dc33 1px, transparent 1.3px) center / 23px 23px;
+  mask-image: radial-gradient(ellipse, transparent 18%, black 85%);
+}
+.stage { position: relative; text-align: center; margin-top: -5vh; }
+.stage svg { width: min(86vw, 390px, 58vh); height: auto; margin: auto; perspective: 600px; }
+.orbit,.message,.paper,.seal { transform-box: fill-box; transform-origin: center; }
+.orbit { animation: orbit 2.2s ease-out both; }
+.message { animation: chat .86s both; }
+.paper { animation: unfold .6s .55s cubic-bezier(.2,.85,.32,1.15) both; }
+.tick { stroke-dasharray: 1; animation: check .22s ease-out both; }
+.seal { animation: seal .42s 1.36s cubic-bezier(.25,1.65,.5,1) both; }
+.word { font: 800 clamp(38px,7vw,66px)/1.18 var(--font-display); letter-spacing: -.055em; animation: rise .55s .12s both; }
+.word span { color: #bdff84; }
+.line { margin-top: 12px; color: #c7e4dc; font-size: clamp(13px,2vw,17px); animation: rise .55s .52s both; }
+.splash small { position:absolute; bottom:6%; font-size:12px; color:#b1ccc6; }
+@keyframes exitIntro {
+  0%,86% { opacity:1; }
+  100% { opacity:0; visibility:hidden; pointer-events:none; }
+}
+@keyframes chat {
+  0% { opacity:0; transform:translateY(26px) scale(.68) rotate(-9deg); }
+  40%,68% { opacity:1; transform:none; }
+  100% { opacity:0; transform:perspective(500px) rotateY(90deg) scale(.85); }
+}
+@keyframes unfold { from { opacity:0; transform:perspective(500px) rotateY(-95deg) rotate(-12deg) scale(.7); } }
+@keyframes seal { from { opacity:0; transform:scale(.12) rotate(-25deg); } }
+@keyframes check { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes orbit { from { opacity:0; transform:scale(.65) rotate(-40deg); } to { transform:rotate(12deg); } }
+@keyframes rise { from { opacity:0; transform:translateY(16px); } }
+@media (prefers-reduced-motion:reduce), print { .splash { display:none; } }
+@media (max-height:450px) { .word { font-size:32px; } .line { display:none; } }
