@@ -63,17 +63,17 @@ export function MaskStep({
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-2.5 py-1 text-xs font-semibold text-forest-700">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              Step 1 · Raw text stays strictly in your browser
+              Local privacy check
             </span>
             <h2
               id="step-1-heading"
               className="mt-2 font-display text-2xl font-bold tracking-tight text-ink-900"
             >
-              Paste the client request & preview masked text
+              Client request
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-ink-500">
-              Before anything leaves your browser, BriefReady runs a local regex pass to mask
-              emails, phone numbers, and URLs. Review and edit the masked version before analysing.
+              We check for
+              emails, phone numbers, and URLs. Remove names and other sensitive details yourself before analysis.
             </p>
           </div>
 
@@ -116,7 +116,7 @@ export function MaskStep({
               htmlFor="raw-client-message"
               className="text-sm font-semibold text-ink-900"
             >
-              Raw client message (email or chat paste)
+              Client message
             </label>
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <button
@@ -192,7 +192,7 @@ export function MaskStep({
                 Mask Preview & Approval
               </span>
               <h3 className="mt-1.5 font-display text-lg font-bold text-ink-900">
-                Inspect and approve what gets sent to the backend
+                Check what will be shared with the server
               </h3>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-paper-300 bg-paper-50 px-3 py-1.5 text-xs font-medium text-ink-700">

@@ -37,6 +37,7 @@ from schemas import (
     ReconcileRequest,
     ReconcileResponse,
 )
+from scope_agent import PlanRequest, make_plan
 from verification_gate import verify_candidates
 
 load_dotenv()
@@ -313,3 +314,8 @@ async def recompute_outputs(payload: RecomputeRequest) -> RecomputeResponse:
             source_text=payload.original_text,
         ),
     )
+
+
+@app.post("/api/plan", tags=["Scoping"])
+async def plan_follow_up(payload: PlanRequest):
+    return await make_plan(payload)

@@ -566,7 +566,7 @@ _DEADLINE_CUE = (
     r"|done|go[-\s]live|by|before|until|no\s+later\s+than|target|need\s+it|needed)\b"
 )
 _RELATIVE_TIMING = (
-    r"\b(ASAP|as soon as possible|urgent(?:ly)?|right away|immediately|as fast as possible|soon"
+    r"\b(ASAP|quickly|as soon as possible|urgent(?:ly)?|right away|immediately|as fast as possible|soon"
     r"|this (?:week|month)|next (?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
     r"|(?:by |before )?(?:the )?end of (?:the |this |next )?(?:week|month|year|quarter)"
     r"|(?:in|within) (?:a|one|two|three|four|five|six|\d+) (?:days?|weeks?|months?))\b"
@@ -698,7 +698,7 @@ def _extract_design_style(text: str) -> CandidateDecision | None:
 
     # Vague style adjectives
     style_match = re.search(
-        r"\b(modern|minimalist|minimal|clean|sleek|fresh|professional|stylish|vibrant|cozy|warm|rustic|bold|classic|retro|trendy)\b",
+        r"\b(modern|simple(?=\s+(?:website|site|design|look|layout|style|ui)\b)|minimalist|minimal|clean|sleek|fresh|professional|stylish|vibrant|cozy|warm|rustic|bold|classic|retro|trendy)\b",
         text,
         re.IGNORECASE,
     )

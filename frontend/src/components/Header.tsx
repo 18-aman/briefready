@@ -64,7 +64,7 @@ export function Header({
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Hybrid (Rules + AI)</span>
+              <span>Use AI</span>
             </button>
             <button
               type="button"
@@ -77,7 +77,7 @@ export function Header({
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Rules-Only Mode</span>
+              <span>Rules only</span>
             </button>
           </div>
 
@@ -102,7 +102,7 @@ export function Header({
             onClick={onLoadSample}
             className="inline-flex items-center gap-1.5 rounded-xl border border-forest-200 bg-forest-50 px-3 py-2 text-xs font-semibold text-forest-800 transition hover:bg-forest-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-1"
           >
-            Load Sample Request
+            Try an example
           </button>
 
           {hasResults && (

@@ -360,7 +360,7 @@ export function ReviewStep({
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+              <table className="decisions w-full min-w-[600px] border-collapse text-left text-sm">
                 <thead className="bg-paper-100/80 text-xs font-semibold uppercase tracking-wide text-ink-500">
                   <tr>
                     <th scope="col" className="px-4 py-3">Decision</th>
