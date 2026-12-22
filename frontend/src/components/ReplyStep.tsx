@@ -114,7 +114,7 @@ export function ReplyStep({
                 {maskPreview.maskedText}
               </p>
               <p className="mt-1 text-[11px] text-ink-500">
-                Only this masked version is sent. Check it for names or other details first.
+                Check for names and confidential details. The server also receives previous decisions, including your notes. In AI mode the provider may see the masked reply.
               </p>
             </div>
           )}

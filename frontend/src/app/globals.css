@@ -5,8 +5,10 @@
 @layer base {
   :root {
     --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
-    --font-display: "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+    --font-display:
+      "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
+    --font-mono:
+      "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", monospace;
   }
 
   html {
@@ -31,7 +33,11 @@
   background-color: #f7f4ec;
   background-image:
     radial-gradient(circle at 12% 0%, rgba(27, 83, 64, 0.055), transparent 38%),
-    radial-gradient(circle at 92% 10%, rgba(217, 155, 38, 0.045), transparent 32%);
+    radial-gradient(
+      circle at 92% 10%,
+      rgba(217, 155, 38, 0.045),
+      transparent 32%
+    );
 }
 
 /* Accessible highlight pulse when clicking a decision row */
@@ -54,5 +60,175 @@
 @media (prefers-reduced-motion: reduce) {
   .quote-active-pulse {
     animation: none;
+  }
+}
+
+.bg-paper-canvas {
+  background: linear-gradient(135deg, #eef6f3, #f6f8fb 56%, #edf3f3) fixed;
+}
+header {
+  background: rgba(255, 255, 255, 0.94) !important;
+}
+.journey {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  padding: 30px 32px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 90% 110%, #28796d, transparent 60%),
+    linear-gradient(115deg, #102a2c, #113e41);
+}
+.journey:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(#baffea55 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(90deg, transparent 35%, black);
+}
+.scene {
+  position: absolute;
+  right: 12%;
+  top: 63%;
+  scale: 0.9;
+  perspective: 700px;
+  pointer-events: none;
+}
+.deck {
+  transform-style: preserve-3d;
+  transform: rotateX(54deg) rotateZ(-34deg);
+}
+.sheet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  position: absolute;
+  inset: -32px auto auto -67px;
+  width: 134px;
+  height: 85px;
+  border-radius: 13px;
+  border: 1px solid #d3fff4;
+  background: linear-gradient(130deg, #cff9edc9, #66c7b88c);
+  box-shadow:
+    0 4px #498d89,
+    0 10px 20px #00191655;
+  color: #0c4542;
+  font: 700 15px var(--font-mono);
+}
+.sheet.current {
+  background: #beff84;
+  box-shadow:
+    0 5px #71be60,
+    0 0 35px #b0ff7977;
+  outline: 1px solid white;
+}
+.sheet.current:after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #bdff86;
+  box-shadow: 0 0 12px #baff8b;
+}
+#mask-preview-panel {
+  scroll-margin-top: 110px;
+}
+main section,
+main textarea {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 850px) {
+  .journey > div:first-child {
+    max-width: 70%;
+  }
+}
+@media (max-width: 849px) {
+  .journey {
+    padding: 20px;
+  }
+  .scene {
+    right: 13%;
+    top: 39px;
+    scale: 0.32;
+  }
+  .journey h2 {
+    max-width: 85%;
+    font-size: 22px;
+  }
+  .journey p {
+    font-size: 13px;
+  }
+  .journey > div > div:first-child {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deck {
+    animation: sortDeck 1.3s ease-out;
+  }
+  .journey:hover .deck {
+    transform: rotateX(49deg) rotateZ(-23deg);
+    transition: transform 0.5s;
+  }
+  main > section {
+    animation: enterStep 0.32s ease-out;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.98);
+  }
+  @keyframes sortDeck {
+    from {
+      transform: rotateX(76deg) rotateZ(-74deg) translateZ(-65px);
+    }
+  }
+  @keyframes enterStep {
+    from {
+      opacity: 0.55;
+      transform: translateY(6px);
+    }
+  }
+}
+
+@media (max-width: 639px) {
+  table.decisions {
+    display: block;
+    min-width: 0;
+  }
+  .decisions thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .decisions tbody {
+    display: block;
+  }
+  .decisions tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 12px;
+  }
+  .decisions tbody td {
+    width: auto;
+    min-width: 0;
+    padding: 5px;
+    grid-column: 1 / -1;
+  }
+  .decisions tbody td:nth-child(2) {
+    grid-area: 2 / 1;
+  }
+  .decisions tbody td:nth-child(4) {
+    grid-area: 2 / 2;
+  }
+  .decisions tbody td:nth-child(3) {
+    grid-row: 3;
+    border-left: 2px solid #9ccaba;
+    padding-left: 10px;
   }
 }

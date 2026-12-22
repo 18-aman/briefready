@@ -27,7 +27,7 @@ export function Stepper({
       <ol className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {STEPS.map((step) => {
           const isCurrent = step.id === currentStep;
-          const isDone = step.id < currentStep || (step.id < maxUnlockedStep && step.id !== currentStep);
+          const isDone = step.id < currentStep;
           const isUnlocked = step.id <= maxUnlockedStep;
 
           return (

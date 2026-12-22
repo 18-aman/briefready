@@ -111,3 +111,11 @@ export function recomputeOutputs(params: {
 export function getApiBaseUrl(): string {
   return API_BASE_URL;
 }
+
+export function planFollowUp(params: {
+  topics: {category: Decision["category"]; critical: boolean}[];
+  goal: "estimate" | "launch" | "handover";
+  mode: AnalysisMode;
+}) {
+  return postJson<{indices: number[]; source: "ai" | "rules"}>("/api/plan", params);
+}

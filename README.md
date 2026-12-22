@@ -4,11 +4,11 @@
 
 Team ArgonX · Round 2 build (core MVP)
 
-**Live demo:** https://briefready-mocha-tau.vercel.app · **API health:** https://briefready-api-n1ry.onrender.com/health
+**Original deployment (verify after merge):** https://briefready-mocha-tau.vercel.app · **API health:** https://briefready-api-n1ry.onrender.com/health
 
 > The demo API runs on Render's free plan and sleeps when idle. If the first analysis is slow, wait about 50 seconds while it wakes up.
 
-BriefReady takes a raw client email or chat message, masks contact details in the browser, and works out which project decisions are **Confirmed**, **Unclear** or **Missing**. Every confirmed item links back to the client's exact words. It then drafts an editable brief and up to seven client questions, and updates both when the client replies.
+BriefReady takes a raw client email or chat message, masks contact details in the browser, and works out which project decisions are **Confirmed**, **Unclear** or **Missing**. Check the quote for each extracted confirmation. Manual entries can include user notes. It then drafts an editable brief and up to seven client questions, and updates both when the client replies.
 
 It runs in two modes:
 
@@ -16,6 +16,10 @@ It runs in two modes:
 - **Hybrid Mode** (rules + AI): an optional OpenAI-compatible model suggests extra decisions. Every suggestion still has to pass the same checks.
 
 ---
+
+## Guided review update
+
+See [review notes](REVIEW.md) for the demo, tests, limitations and rollout. Rules only is the default. Choose **Use AI** explicitly to enable hybrid processing. In Edit & Copy, select an estimate, launch or sign-off goal and click **Draft follow-up**. Edit and copy the short message before moving on.
 
 ## The three Round 1 commitments, and where they live
 
@@ -53,7 +57,7 @@ briefready/
 │   ├── reply_diff.py             Client reply reconciliation
 │   ├── llm_client.py             Optional OpenAI-compatible client (Hybrid Mode)
 │   ├── eval/                     Labelled evaluation set + metrics script
-│   └── tests/                    pytest suite (45 tests)
+│   └── tests/                    pytest suite (50 tests)
 ├── frontend/                     Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS
 │   ├── src/app/page.tsx          4-step workflow (session-only state)
 │   ├── src/components/           Mask, Review, Brief, Reply steps and shared UI
@@ -97,7 +101,7 @@ cp .env.example .env.local    # Windows: copy .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000 and click **Load Sample Request** (or **Sample with email/phone/URL** to see masking).
+Open http://localhost:3000 and click **Try an example** (or **Sample with email/phone/URL** to see masking).
 
 ---
 
@@ -105,10 +109,10 @@ Open http://localhost:3000 and click **Load Sample Request** (or **Sample with e
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| Backend unit + API (45) | `cd backend && pytest -q` | Gate rules, rule engine, regressions, reply loop, recompute, size and rate limits, Hybrid Mode with a mocked AI provider (fabricated quotes rejected, provider failures fall back) |
-| Frontend unit (23) | `cd frontend && npm test` | Masking (emails, Indian/UK/US phone formats, numbers that must *not* be masked), brief Markdown output |
+| Backend unit + API (50) | `cd backend && pytest -q` | Gate rules, rule engine, regressions, reply loop, recompute, size and rate limits, Hybrid Mode with a mocked AI provider (fabricated quotes rejected, provider failures fall back) |
+| Frontend unit (24) | `cd frontend && npm test` | Masking (emails, Indian/UK/US phone formats, numbers that must *not* be masked), brief Markdown output |
 | Type check | `cd frontend && npm run typecheck` | |
-| End-to-end (7) | start both servers, then `cd frontend && npx playwright install chromium && npm run test:e2e` | Full workflow on desktop and mobile, override rules, Not assessed panel, skip link |
+| End-to-end (11 active, 1 mobile skip) | start both servers, then `cd frontend && npx playwright install chromium && npm run test:e2e` | Full workflow on desktop and mobile, override rules, Not assessed panel, skip link |
 
 ---
 
@@ -166,6 +170,7 @@ Current result on the **development set** (12 synthetic requests, 117 labelled d
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | `{ status, ai_configured, max_payload_chars, version }` |
+| `POST` | `/api/plan` | Goal, mode and up to seven topic descriptors → up to three indices and ranking source |
 | `POST` | `/api/analyse` | `{ text, mode, project_type }` → verified decisions, readiness, dependency map, up to 7 questions, brief, `not_assessed` sentences |
 | `POST` | `/api/reconcile` | `{ previous_decisions, original_text, reply_text, mode, project_type }` → updated decisions, `changes` (Changed / Resolved / Still open), recomputed outputs |
 | `POST` | `/api/recompute` | `{ decisions, original_text, project_type }` → readiness, dependency map, questions and brief after a manual override (no AI call) |
@@ -187,7 +192,7 @@ Render's free plan sleeps when idle, and the first request can take about 50 sec
 ## Security and privacy
 
 - No database, no login, no messaging integrations. All state lives in the browser session.
-- Raw text never leaves the browser. Only the masked text you approve is sent to the API, and in Hybrid Mode on to the configured AI provider. Masking covers emails, phone numbers and URLs only: names, prices, addresses and business details can remain, and the UI says so.
+- Analysis sends the approved preview to the API and, in Hybrid mode, the AI provider. If nothing is detected this can be identical to the input. Recompute and reconciliation also send decisions, including user notes, to the API. Masking covers emails, phone numbers and URLs only: names, prices, addresses and business details can remain, and the UI says so.
 - The API key stays on the server. Request bodies are size-limited before parsing, `/api/*` is rate-limited per IP, and CORS is restricted to configured origins.
 - Client text is wrapped in `<UNTRUSTED_CLIENT_MESSAGE>` delimiters for the AI. The model can only return candidate decisions in a fixed schema; it cannot set flags or send anything, and every candidate passes the gate.
 - These steps reduce risk; they do not remove it. Drafts need human review before they are sent.
@@ -228,6 +233,6 @@ Fixes from a full review of the Round 1 codebase:
 
 ## AI assistance disclosure
 
-We used AI tools for debugging during development. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
+The original project disclosed AI debugging assistance. OpenAI Codex assisted with this proposed update, including frontend implementation, agent logic, state handling, tests and documentation. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
 
 Main open-source dependencies: FastAPI, Pydantic, Uvicorn, dateparser, httpx, Next.js, React, Tailwind CSS, lucide-react and Fontsource (Inter, Plus Jakarta Sans and JetBrains Mono, all under the SIL Open Font License). Check each project's licence before redistribution.
