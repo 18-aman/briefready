@@ -1,67 +1,73 @@
+[![BriefReady — A request form or live reservations? Ask before you quote.](docs/story/film/cover.svg)](https://briefready-mocha-tau.vercel.app)
+
 <div align="center">
 
-# BriefReady
-
-**What does “a way to book tables” cost?**
-
-It depends on whether the café wants a request form or a live reservation system.
-
-[Try the demo](https://briefready-mocha-tau.vercel.app)　·　[Run locally](#run-it-locally)　·　[Explore the code](#how-it-works)　·　[See test results](#evaluation)
-
-![A café asks for a website ASAP. Three questions uncover a smaller scope, a booking form and a launch date. Sign-off remains open.](docs/story/briefready.gif)
-
-Team ArgonX　·　Project brief review for freelancers and small teams
+**[Try BriefReady](https://briefready-mocha-tau.vercel.app)　 · 　[Watch the 18-second story](docs/story/briefready.gif)　 · 　[Run locally](#run-it-locally)　 · 　[See test results](#evaluation)**
 
 </div>
 
-BriefReady turns a client message into an editable brief, a checklist and a short list of questions. You can trace decisions back to the client's words and see what changed when they replied.
-
-> **Trying it yourself?** Select **Try an example** and keep **Rules only** on. The screenshots below come from the local build using fictional café messages. The [hosted API](https://briefready-api-n1ry.onrender.com/health) may need a moment to wake up. The hosted version may differ until deployment.
+**BriefReady** helps freelancers and small teams turn a client message into a brief they can edit, check and share. Every time the client replies, you can see what changed and what still needs an answer.
 
 ## One café, two messages
 
-### 01　The enquiry
+![01 — The message. Five pages. One big question. What happens when a guest clicks Book?](docs/story/film/1.svg)
 
 > Hi, we need a modern five-page website for our cafe with a menu and a way to book tables. No online payments. Maybe add a loyalty programme later. We need it ASAP. My nephew can take photos.
 
-You could start pricing five pages. The bigger question is what happens when a customer tries to book a table.
+A form can send the booking request to café staff. Live reservations need an availability calendar and a way to stop two people booking the same table. **Which one should you price?**
 
-Paste the request and preview what will reach the server. The browser masks common emails, phone numbers and URLs. Remove any remaining private details before you choose **Analyse Request**.
+[Open the demo](https://briefready-mocha-tau.vercel.app), choose **Try an example** and keep **Rules only** on. Check the privacy preview before you click **Analyse Request**. The browser masks common emails, phone numbers and links. Remove any other sensitive details yourself.
 
-![The café request and editable privacy preview before analysis](docs/story/request.png)
+<details>
+<summary>See the original request and the privacy preview</summary>
 
-### 02　What can go in the quote?
+![The fictional café message and editable masked text](docs/story/request.png)
 
-Select **Booking method** and the original phrase lights up. The owner asked for bookings. They haven't said whether a member of staff will approve each one or customers will see live availability.
+</details>
 
-| Client wording | Decision | What to do |
-| --- | --- | --- |
-| “five-page” | Confirmed | Include five pages in the first draft. |
-| “No online payments.” | Confirmed exclusion | Keep checkout out of the estimate. |
-| “ASAP” | Unclear | Ask for a calendar date. |
-| No sign-off instructions | Missing | Ask what the owner will check before launch. |
+![02 — The evidence. What did the owner agree to? A menu is in. Online payments are out.](docs/story/film/2.svg)
 
-![The decision table alongside the highlighted booking phrase and other quoted evidence](docs/story/evidence.png)
+Select **Booking method**. BriefReady highlights “a way to book tables” in the original message. That phrase confirms the need for bookings but leaves the method open.
 
-### 03　Three questions before an estimate
+![Original request alongside the decision review with the booking phrase highlighted](docs/story/evidence.png)
 
-Open **Edit & Copy**, choose **Prepare an estimate** and select **Draft follow-up**. The scope agent picks up to three questions from the current list. You can edit the wording before copying it. You decide when to send it.
+| What the owner wrote | What goes into the brief |
+| --- | --- |
+| “five-page website” | **Confirmed** · Five pages in the first draft. |
+| “No online payments.” | **Excluded** · Leave checkout out of the estimate. |
+| “Maybe add a loyalty programme later.” | **Unclear** · Keep it as a possible future request. |
+| No instructions for final approval | **Missing** · Ask how the owner will sign off. |
 
-> Should customers request a table or see live slots?<br>
-> How will we agree that the site is ready?<br>
-> Which day should it launch?
+![03 — The follow-up. Three questions before a quote. Booking method, launch date and sign-off.](docs/story/film/3.svg)
 
-![Scope agent showing the three editable questions above the draft café brief](docs/story/questions.png)
+In **Edit & Copy**, choose **Prepare an estimate** and click **Draft follow-up**. The scope agent selects up to three open questions. Here’s a shorter version you could send.
 
-### 04　The client changes the scope
+> Hi! Should customers send a request or book a free slot directly?<br>
+> What would you like to check before approving the site?<br>
+> Which date should it go live?
+
+**Copy Brief** gives you the checklist. **Copy Questions** gives you the question list. You choose what to share.
+
+<details>
+<summary>See the scope agent and editable brief</summary>
+
+![The scope agent ranks the questions beside the draft checklist](docs/story/questions.png)
+
+</details>
+
+![04 — The reply. Five pages become three. A request form is enough. Approval is still open.](docs/story/film/4.svg)
 
 > Actually, make it three pages. A simple booking request form is enough. Launch by 20 January 2027.
 
-In **Reply Loop**, load the sample reply and select **Reconcile Reply**. The page count changes from five to three. The booking method and launch date now have answers. The earlier quotes are still available in the history.
+Open **Reply Loop**, select **Load Sample Reply**, then **Reconcile Reply**. The original five-page request stays in the history.
 
-![Before and after comparison showing the new page count, resolved booking and launch decisions, and remaining open items](docs/story/reply.png)
+![Before and after comparison of the revised page count, booking method, deadline and open decisions](docs/story/reply.png)
 
-**Would you start building now?** The café owner still hasn't said how they'll approve the site. Open **View Updated Brief** and keep sign-off under *To Be Confirmed*. The next message can be as simple as “Who will check the finished site, and what should work before you approve it?”
+**The next message is much simpler.** “Who will check the finished site, and what should work before you approve it?”
+
+The example is fictional. Screenshots show the local rules-only build. The [hosted API](https://briefready-api-n1ry.onrender.com/health) may need a moment to wake up. Copy your work before refreshing the page.
+
+---
 
 ## How it works
 
@@ -84,7 +90,9 @@ flowchart TD
 - [Reply comparison](backend/reply_diff.py) records earlier decisions. The [browser merge](frontend/src/lib/merge.ts) retains local edits where the underlying evidence and generated wording are unchanged.
 - [Review notes](REVIEW.md) cover the demo, limitations, testing plan and rollout. Copy the brief before refreshing because this workspace is temporary.
 
-## The three Round 1 commitments, and where they live
+<details>
+<summary><strong>Round 1 commitments and the code behind them</strong></summary>
+
 
 | Commitment | What it does | Code |
 | --- | --- | --- |
@@ -95,6 +103,8 @@ flowchart TD
 Supporting features from the plan: Readiness Check, Decision Dependency Map, question ranking (critical blockers first, then topic impact × openness), browser-side masking with a preview, and manual overrides that are labelled as user notes.
 
 ---
+
+</details>
 
 <details>
 <summary>Repository layout</summary>
@@ -198,6 +208,11 @@ Current result on the **development set** (12 synthetic requests, 117 labelled d
 
 ---
 
+## Developer reference
+
+<details>
+<summary><strong>Environment variables, API routes and deployment</strong></summary>
+
 ## Environment variables
 
 ### Backend (`backend/.env.example`)
@@ -245,6 +260,8 @@ Render's free plan sleeps when idle, and the first request can take about 50 sec
 
 ---
 
+</details>
+
 ## Security and privacy
 
 - No database, no login, no messaging integrations. All state lives in the browser session.
@@ -260,7 +277,9 @@ Status badges always pair colour with an icon and a text label. All controls are
 
 ---
 
-## Round 2 review: what changed
+<details>
+<summary><strong>Round 2 development notes and fixes</strong></summary>
+
 
 Fixes from a full review of the Round 1 codebase:
 
@@ -287,8 +306,12 @@ Fixes from a full review of the Round 1 codebase:
 
 ---
 
+</details>
+
 ## AI assistance disclosure
 
-The original project disclosed AI debugging assistance. OpenAI Codex assisted with this proposed update, including frontend implementation, agent logic, state handling, tests, documentation and the animated illustration. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
+The original project disclosed AI debugging assistance. OpenAI Codex assisted with the project, including frontend implementation, agent logic, state handling, tests, documentation and the animated illustrations. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
 
 Main open-source dependencies: FastAPI, Pydantic, Uvicorn, dateparser, httpx, Next.js, React, Tailwind CSS, lucide-react and Fontsource (Inter, Plus Jakarta Sans and JetBrains Mono, all under the SIL Open Font License). Check each project's licence before redistribution.
+
+The café illustrations use lettering from Space Grotesk, DM Sans and Fraunces. The main story stays readable with reduced motion enabled.
