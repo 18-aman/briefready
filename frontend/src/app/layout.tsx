@@ -1,3 +1,4 @@
+import { Splash } from "@/components/Splash";
 import type { Metadata, Viewport } from "next";
 // Fonts are bundled locally (no build-time network call to Google Fonts).
 import "@fontsource-variable/inter";
@@ -25,6 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen bg-paper-canvas font-sans text-ink-900 antialiased">
+        <Splash />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-forest-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
