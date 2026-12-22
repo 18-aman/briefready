@@ -1,25 +1,88 @@
+<div align="center">
+
 # BriefReady
 
-**Turn incomplete client requests into clear, editable, evidence-backed briefs before development begins.**
+**What does “a way to book tables” cost?**
 
-Team ArgonX · Round 2 build (core MVP)
+It depends on whether the café wants a request form or a live reservation system.
 
-**Original deployment (verify after merge):** https://briefready-mocha-tau.vercel.app · **API health:** https://briefready-api-n1ry.onrender.com/health
+[Try the demo](https://briefready-mocha-tau.vercel.app)　·　[Run locally](#run-it-locally)　·　[Explore the code](#how-it-works)　·　[See test results](#evaluation)
 
-> The demo API runs on Render's free plan and sleeps when idle. If the first analysis is slow, wait about 50 seconds while it wakes up.
+![A café asks for a website ASAP. Three questions uncover a smaller scope, a booking form and a launch date. Sign-off remains open.](docs/story/briefready.gif)
 
-BriefReady takes a raw client email or chat message, masks contact details in the browser, and works out which project decisions are **Confirmed**, **Unclear** or **Missing**. Check the quote for each extracted confirmation. Manual entries can include user notes. It then drafts an editable brief and up to seven client questions, and updates both when the client replies.
+Team ArgonX　·　Project brief review for freelancers and small teams
 
-It runs in two modes:
+</div>
 
-- **Rules-Only Mode** (no AI): a deterministic rule engine. Works with no API key.
-- **Hybrid Mode** (rules + AI): an optional OpenAI-compatible model suggests extra decisions. Every suggestion still has to pass the same checks.
+BriefReady turns a client message into an editable brief, a checklist and a short list of questions. You can trace decisions back to the client's words and see what changed when they replied.
 
----
+> **Trying it yourself?** Select **Try an example** and keep **Rules only** on. The screenshots below come from the local build using fictional café messages. The [hosted API](https://briefready-api-n1ry.onrender.com/health) may need a moment to wake up. The hosted version may differ until deployment.
 
-## Guided review update
+## One café, two messages
 
-See [review notes](REVIEW.md) for the demo, tests, limitations and rollout. Rules only is the default. Choose **Use AI** explicitly to enable hybrid processing. In Edit & Copy, select an estimate, launch or sign-off goal and click **Draft follow-up**. Edit and copy the short message before moving on.
+### 01　The enquiry
+
+> Hi, we need a modern five-page website for our cafe with a menu and a way to book tables. No online payments. Maybe add a loyalty programme later. We need it ASAP. My nephew can take photos.
+
+You could start pricing five pages. The bigger question is what happens when a customer tries to book a table.
+
+Paste the request and preview what will reach the server. The browser masks common emails, phone numbers and URLs. Remove any remaining private details before you choose **Analyse Request**.
+
+![The café request and editable privacy preview before analysis](docs/story/request.png)
+
+### 02　What can go in the quote?
+
+Select **Booking method** and the original phrase lights up. The owner asked for bookings. They haven't said whether a member of staff will approve each one or customers will see live availability.
+
+| Client wording | Decision | What to do |
+| --- | --- | --- |
+| “five-page” | Confirmed | Include five pages in the first draft. |
+| “No online payments.” | Confirmed exclusion | Keep checkout out of the estimate. |
+| “ASAP” | Unclear | Ask for a calendar date. |
+| No sign-off instructions | Missing | Ask what the owner will check before launch. |
+
+![The decision table alongside the highlighted booking phrase and other quoted evidence](docs/story/evidence.png)
+
+### 03　Three questions before an estimate
+
+Open **Edit & Copy**, choose **Prepare an estimate** and select **Draft follow-up**. The scope agent picks up to three questions from the current list. You can edit the wording before copying it. You decide when to send it.
+
+> Should customers request a table or see live slots?<br>
+> How will we agree that the site is ready?<br>
+> Which day should it launch?
+
+![Scope agent showing the three editable questions above the draft café brief](docs/story/questions.png)
+
+### 04　The client changes the scope
+
+> Actually, make it three pages. A simple booking request form is enough. Launch by 20 January 2027.
+
+In **Reply Loop**, load the sample reply and select **Reconcile Reply**. The page count changes from five to three. The booking method and launch date now have answers. The earlier quotes are still available in the history.
+
+![Before and after comparison showing the new page count, resolved booking and launch decisions, and remaining open items](docs/story/reply.png)
+
+**Would you start building now?** The café owner still hasn't said how they'll approve the site. Open **View Updated Brief** and keep sign-off under *To Be Confirmed*. The next message can be as simple as “Who will check the finished site, and what should work before you approve it?”
+
+## How it works
+
+```mermaid
+flowchart TD
+    A["Preview in the browser"] --> B["FastAPI analysis"]
+    B --> C["Rules"]
+    B -->|Opt in| D["AI proposals"]
+    C --> E["Check evidence"]
+    D --> E
+    E --> F["Review decisions and edit brief"]
+    F --> G["Prioritise open questions"]
+    G --> H["Review and copy manually"]
+    H -->|Paste a reply| I["Compare decisions and keep history"]
+    I --> F
+```
+
+- [Verification](backend/verification_gate.py) checks quotes against the message. A matching quote still needs human interpretation.
+- [Scope agent](backend/scope_agent.py) ranks existing topics. In AI mode the ranking request contains topic categories, critical flags and the goal. The separate extraction step can send approved text to the provider. Invalid rankings fall back to rules.
+- [Reply comparison](backend/reply_diff.py) records earlier decisions. The [browser merge](frontend/src/lib/merge.ts) retains local edits where the underlying evidence and generated wording are unchanged.
+- [Review notes](REVIEW.md) cover the demo, limitations, testing plan and rollout. Copy the brief before refreshing because this workspace is temporary.
 
 ## The three Round 1 commitments, and where they live
 
@@ -33,18 +96,9 @@ Supporting features from the plan: Readiness Check, Decision Dependency Map, que
 
 ---
 
-## Workflow
+<details>
+<summary>Repository layout</summary>
 
-1. **Paste & Mask.** A browser-side pass masks emails (`[EMAIL_1]`), phone numbers (`[PHONE_1]`) and URLs (`[URL_1]`). You review and can edit the masked text. Only that masked text is sent to the API.
-2. **Verify Scope.** The original request and the decision table are side by side. Clicking a decision highlights its quote. Each row shows its status, evidence and the gate's note. **Edit** lets you override a decision; confirming one requires the client's words or your own note on how it was confirmed, and user notes are always labelled as such.
-3. **Edit & Copy.** An editable brief (Confirmed Deliverables / Confirmed Exclusions / To Be Confirmed) and up to 7 ranked questions. **Copy Brief** gives Markdown and **Copy Questions** gives plain text. Nothing is sent to the client automatically.
-4. **Reply Loop.** Paste the client's reply (also masked) to get the Before / After table and an updated brief. You can repeat this for several rounds.
-
-The decisions tracked are: page count, menu, booking method, online payments, launch date, design style, text owner, photo owner, budget, acceptance criteria, hosting & domain, revision rounds, optional future features, and core software capabilities (for the Small software project type).
-
----
-
-## Repository layout
 
 ```text
 briefready/
@@ -68,6 +122,8 @@ briefready/
 ```
 
 ---
+
+</details>
 
 ## Run it locally
 
@@ -233,6 +289,6 @@ Fixes from a full review of the Round 1 codebase:
 
 ## AI assistance disclosure
 
-The original project disclosed AI debugging assistance. OpenAI Codex assisted with this proposed update, including frontend implementation, agent logic, state handling, tests and documentation. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
+The original project disclosed AI debugging assistance. OpenAI Codex assisted with this proposed update, including frontend implementation, agent logic, state handling, tests, documentation and the animated illustration. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
 
 Main open-source dependencies: FastAPI, Pydantic, Uvicorn, dateparser, httpx, Next.js, React, Tailwind CSS, lucide-react and Fontsource (Inter, Plus Jakarta Sans and JetBrains Mono, all under the SIL Open Font License). Check each project's licence before redistribution.
