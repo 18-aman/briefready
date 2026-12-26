@@ -1,6 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChangeReview, ChangeLog } from "@/components/ChangeReview";
+import {
+  review,
+  selectChanges,
+  type Choice,
+  type LogEntry,
+  type Proposal,
+} from "@/lib/changeReview";
 import { Journey, ScopeGuide } from "@/components/ScopeGuide";
 import { mergeOutput, type Output } from "@/lib/merge";
 import { BriefStep } from "@/components/BriefStep";
@@ -32,6 +40,7 @@ import type {
   ProjectType,
   ReadinessCheck,
   ReconcileChange,
+  ReconcileResponse,
 } from "@/lib/types";
 
 export default function BriefReadyPage() {
@@ -77,6 +86,13 @@ export default function BriefReadyPage() {
   const [reconcileNotice, setReconcileNotice] = useState<string | null>(null);
   const [changes, setChanges] = useState<ReconcileChange[]>([]);
 
+  const [pending, setPending] = useState<{
+    result: ReconcileResponse;
+    reply: string;
+    items: Proposal[];
+  } | null>(null);
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const initial = useRef<Decision[]>([]);
   const baseline = useRef<Output | null>(null);
   const [saving, setSaving] = useState(false);
   const busy = saving || isAnalysing || isReconciling;
@@ -212,6 +228,9 @@ export default function BriefReadyPage() {
         project_type: projectType,
       });
       baseline.current = response;
+      initial.current = response.decisions;
+      setPending(null);
+      setLog([]);
       setRawReply("");
       setReconcileError(null);
       setModeUsed(response.mode_used);
@@ -298,22 +317,16 @@ export default function BriefReadyPage() {
         mode,
         project_type: projectType,
       });
-      setDecisions(res.decisions);
-      setChanges(res.changes);
-      setReadiness(res.readiness);
-      setDependencyMap(res.dependency_map);
-      applyOutput(res);
-      setReplyTexts((prev) => [...prev, maskedReply]);
-      setReplyNotAssessed(res.not_assessed ?? []);
-      setRawReply("");
-      setReconcileNotice(
-        res.ai_notice ||
-          `Reconciled ${res.changes.length} decision(s) — brief and history updated.`,
-      );
-      showToast(
-        "Client reply reconciled. Diff table and brief updated.",
-        "success",
-      );
+      const items = review(decisions, initial.current, res);
+      if (!items.length) {
+        setReconcileError(
+          "No decision changed. Try a more specific reply or edit a decision in Verify Scope. " +
+            (res.not_assessed || []).join(" "),
+        );
+        return;
+      }
+      setPending({ items, result: res, reply: maskedReply });
+      window.scrollTo({ top: 0 });
     } catch (err) {
       setReconcileError(
         err instanceof Error
@@ -325,8 +338,58 @@ export default function BriefReadyPage() {
     }
   }
 
+  async function applyReview(choices: Record<string, Choice>) {
+    if (!pending || pending.items.some((p) => !choices[p.after.id])) return;
+    const { items, result, reply } = pending;
+    setSaving(true);
+    setReconcileError(null);
+    try {
+      const selected = selectChanges(decisions, result.decisions, choices);
+      const output = await recomputeOutputs({
+        decisions: selected,
+        original_text: maskedText,
+        project_type: projectType,
+      });
+      setDecisions(selected);
+      setReadiness(output.readiness);
+      setDependencyMap(output.dependency_map);
+      applyOutput(output);
+      setLog((old) => [
+        ...old,
+        ...items.map((p) => ({
+          ...p,
+          choice: choices[p.after.id],
+          round: replyTexts.length + 1,
+        })),
+      ]);
+      setReplyTexts((old) => [...old, reply]);
+      setReplyNotAssessed(result.not_assessed ?? []);
+      const changes = result.changes.filter(
+        (c) => !choices[c.decision_id] || choices[c.decision_id] === "apply",
+      );
+      setChanges(changes);
+      setPending(null);
+      setRawReply("");
+      setReconcileNotice(
+        result.ai_notice ||
+          "Only accepted changes were applied. See the decision log for other choices.",
+      );
+      showToast("Review saved in this session.", "success");
+      window.scrollTo({ top: 0 });
+    } catch {
+      setReconcileError(
+        "Could not update the brief. Your choices are still here. Please retry.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function handleReset() {
     baseline.current = null;
+    initial.current = [];
+    setPending(null);
+    setLog([]);
     setRawText("");
     setMaskedText("");
     setReplacements([]);
@@ -373,7 +436,13 @@ export default function BriefReadyPage() {
           <Stepper
             currentStep={currentStep}
             maxUnlockedStep={maxUnlockedStep}
-            onSelectStep={setCurrentStep}
+            onSelectStep={(step) => {
+              if (pending && step !== 4) {
+                showToast("Apply or cancel the pending review first.", "info");
+                return;
+              }
+              setCurrentStep(step);
+            }}
           />
 
           <Journey
@@ -395,6 +464,41 @@ export default function BriefReadyPage() {
             />
           )}
 
+          {currentStep >= 3 && !pending && <ChangeLog entries={log} />}
+          {currentStep === 1 && (
+            <div className="mb-4 rounded-xl bg-white p-4 text-sm shadow-card">
+              <b>English · हिन्दी · Hinglish</b> — Write one decision per
+              sentence. Common phrases are mapped to English. Check the original
+              quotes before sharing.
+              <div className="mt-2 flex flex-wrap gap-3">
+                {[
+                  [
+                    "हिन्दी उदाहरण",
+                    "हमें पाँच पेज की वेबसाइट चाहिए। मेन्यू चाहिए। ऑनलाइन भुगतान नहीं चाहिए। जल्दी लॉन्च करें।",
+                  ],
+                  [
+                    "Hinglish sample",
+                    "Hume paanch pages ki website chahiye. Menu bhi chahiye. Online payment nahi chahiye. Content hum denge.",
+                  ],
+                ].map(([label, value]) => (
+                  <button
+                    key={label}
+                    className="rounded-lg bg-forest-50 px-3 py-2 font-semibold text-forest-800"
+                    onClick={() => {
+                      if (!invalidate()) return;
+                      setRawText(value);
+                      setProjectType("website");
+                      setMaskedText(value);
+                      setReplacements([]);
+                      setMaskPreviewOpen(true);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {currentStep === 1 && (
             <MaskStep
               rawText={rawText}
@@ -467,7 +571,31 @@ export default function BriefReadyPage() {
             />
           )}
 
-          {currentStep === 4 && brief && (
+          {pending && (
+            <ChangeReview
+              items={pending.items}
+              error={reconcileError}
+              unmatched={pending.result.not_assessed ?? []}
+              onCancel={() => {
+                setPending(null);
+                setReconcileError(null);
+              }}
+              onApply={applyReview}
+            />
+          )}
+          {currentStep === 4 && !pending && (
+            <button
+              className="mb-4 rounded-xl bg-forest-50 p-3 text-sm font-semibold text-forest-800"
+              onClick={() =>
+                setRawReply(
+                  "Ab teen pages karo. Add Stripe payments. Admin dashboard bhi add karo.",
+                )
+              }
+            >
+              Try a conflicting reply with extra work
+            </button>
+          )}
+          {currentStep === 4 && brief && !pending && (
             <ReplyStep
               rawReply={rawReply}
               onRawReplyChange={setRawReply}

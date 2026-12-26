@@ -434,7 +434,7 @@ def find_unassessed_sentences(text: str, decisions: list[Decision], limit: int =
     for sentence in split_sentences(text):
         norm = normalize_ws(sentence).lower()
         words = re.findall(r"[a-z0-9']+", norm)
-        if len(words) < 3:
+        if len(words) < 3 and not re.search(r"[\u0900-\u097f]", sentence):
             continue
         if _GREETING.match(norm) and len(words) <= 6:
             continue
