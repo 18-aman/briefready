@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from decision_engine import (
     CATEGORY_ORDER,
     build_brief_sections,
@@ -10,8 +12,9 @@ from decision_engine import (
     build_readiness_check,
     merge_verified_decisions,
 )
-from rule_engine import extract_candidates
+from rule_engine import extract_candidates, _parse_page_number, _format_page_summary
 from schemas import (
+    CandidateDecision,
     Decision,
     DiffResult,
     EvidenceRecord,
@@ -52,6 +55,24 @@ def reconcile_reply(
         project_type=project_type,
         include_missing_defaults=False,
     )
+    # A relative increase needs an accepted total. Never use the increment as the total.
+    increment = re.fullmatch(
+        r"(?:please\s+)?(?:add\s+|include\s+|we need\s+)?(\w+)\s+(?:more|additional|extra)\s+pages?[.!]?",
+        reply_text.strip(), re.I,
+    )
+    if increment:
+        base = next((d for d in previous_decisions if d.category == "page_count" and d.status == "Confirmed"), None)
+        total = re.fullmatch(r"(\w+) pages?", base.summary, re.I) if base else None
+        old = _parse_page_number(total[1]) if total else None
+        delta = _parse_page_number(increment[1])
+        if delta:
+            count = old + delta if old and old + delta <= 100 else None
+            rule_candidates.append(CandidateDecision(
+                category="page_count", title="Page count",
+                summary=_format_page_summary(count) if count else "Confirm the new page total",
+                proposed_status="Confirmed" if count else "Unclear",
+                evidence_quote=reply_text.strip(), is_concrete=bool(count),
+            ))
     verified_reply_rules, rejected = verify_candidates(
         rule_candidates,
         source_text=reply_text,

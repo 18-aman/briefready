@@ -66,6 +66,15 @@ test.describe("BriefReady workflow", () => {
     await page.getByRole("button", { name: "Go to Reply Loop" }).click();
     await page.getByRole("button", { name: "Load Sample Reply" }).click();
     await page.getByRole("button", { name: "Reconcile Reply" }).click();
+    await page.getByTestId("proposal").first().waitFor();
+    for (const item of await page.getByTestId("proposal").all()) {
+      await item
+        .getByRole("button", {
+          name: /Use reply|Client approved|Keep as unclear/,
+        })
+        .click();
+    }
+    await page.getByRole("button", { name: "Apply decisions" }).click();
     const diffRow = (name: string) =>
       page
         .getByTestId("diff-row")
@@ -171,6 +180,15 @@ test("agent uses topic metadata and keeps unrelated edits after a reply", async 
   await page.getByRole("button", { name: "Go to Reply Loop" }).click();
   await page.getByRole("button", { name: "Load Sample Reply" }).click();
   await page.getByRole("button", { name: "Reconcile Reply" }).click();
+  await page.getByTestId("proposal").first().waitFor();
+  for (const item of await page.getByTestId("proposal").all()) {
+    await item
+      .getByRole("button", {
+        name: /Use reply|Client approved|Keep as unclear/,
+      })
+      .click();
+  }
+  await page.getByRole("button", { name: "Apply decisions" }).click();
   await expect(
     page.getByRole("heading", { name: "Preserved Evidence History" }),
   ).toBeVisible();

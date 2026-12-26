@@ -163,6 +163,9 @@ def verify_candidate(
 
     is_excl_quote = contains_exclusion(verbatim)
     is_excl_sentence = contains_exclusion(enclosing_sentence)
+    # Do not transfer a negation from a different clause to a quoted feature.
+    if candidate.category == "core_capabilities" and not is_excl_quote and re.search(r"[,;]|\bbut\b|लेकिन", enclosing_sentence, re.I):
+        is_excl_sentence = False
     is_cond_quote = contains_conditional(verbatim)
     is_cond_sentence = contains_conditional(enclosing_sentence)
 
@@ -175,7 +178,10 @@ def verify_candidate(
         notes.append("Downgraded to Unclear: this decision type cannot be excluded from scope.")
 
     # Explicit exclusions MUST be Confirmed exclusion (unless the clause is conditional like "maybe no blog")
-    if is_excludable and (
+    if candidate.origin == "rules" and "has conflicting statements" in candidate.summary:
+        status = "Unclear"
+        notes.append("Check conflicting statements before confirming.")
+    elif is_excludable and (
         is_excl_quote
         or (is_excl_sentence and len(enclosing_sentence) <= 120 and candidate.category in SENTENCE_EXCLUSION_CATEGORIES)
     ):

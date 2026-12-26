@@ -181,7 +181,7 @@ def find_matching_triggers(text: str, patterns: Iterable[str]) -> list[str]:
 
 def split_sentences(text: str) -> list[str]:
     """Split text into sentence-like chunks while keeping exact wording intact."""
-    parts = re.split(r"(?<=[.!?])\s+|\n+", text.strip())
+    parts = re.split(r"(?<=[.!?])\s+|(?<=।)\s*|\n+", text.strip())
     return [p.strip() for p in parts if p.strip()]
 
 
@@ -964,7 +964,7 @@ def _extract_software_capabilities(text: str) -> list[CandidateDecision]:
     return results
 
 
-def extract_candidates(
+def _english_candidates(
     text: str,
     project_type: ProjectType = "website",
     include_missing_defaults: bool = True,
@@ -1118,3 +1118,9 @@ def extract_candidates(
             )
 
     return candidates
+
+
+def extract_candidates(text: str, project_type: ProjectType = "website",
+                       include_missing_defaults: bool = True) -> list[CandidateDecision]:
+    from language_rules import extract
+    return extract(text, project_type, include_missing_defaults, _english_candidates)
