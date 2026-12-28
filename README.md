@@ -1,12 +1,39 @@
 <a href="https://briefready-mocha-tau.vercel.app/"><img src="docs/cafe/intro.svg" width="100%" alt="BriefReady. From client chat to project brief."></a>
 
 <p align="center">
- <a href="https://briefready-mocha-tau.vercel.app/"><b>Open BriefReady</b></a>　·　<a href="https://briefready-mocha-tau.vercel.app/#demo">Try the interactive story</a>　·　<a href="https://briefready-mocha-tau.vercel.app/#cafe-film">Watch the film · 1:30</a>　·　<a href="#architecture">Architecture</a>　·　<a href="#run-it-locally">Quick start</a>
+  <a href="https://briefready-mocha-tau.vercel.app/">
+    <img src="https://img.shields.io/badge/Open-BriefReady-2563EB?logo=googlechrome&logoColor=white" alt="Open BriefReady">
+  </a>
+  <a href="https://briefready-mocha-tau.vercel.app/#demo">
+    <img src="https://img.shields.io/badge/Try-Interactive_Story-0D9488?logo=rocket&logoColor=white" alt="Try the interactive story">
+  </a>
+  <a href="https://briefready-mocha-tau.vercel.app/#cafe-film">
+    <img src="https://img.shields.io/badge/Watch-Film_·_1%3A30-FF0000?logo=youtube&logoColor=white" alt="Watch the film · 1:30">
+  </a>
+  <a href="#architecture">
+    <img src="https://img.shields.io/badge/Explore-Architecture-8B5CF6?logo=diagramsdotnet&logoColor=white" alt="Architecture">
+  </a>
+  <a href="#run-it-locally">
+    <img src="https://img.shields.io/badge/Quick-Start-64748B?logo=gnubash&logoColor=white" alt="Quick start">
+  </a>
 </p>
 
 **Every requirement has a source. Every change has a reason.** BriefReady turns a client chat into an editable English brief, with the original English, Hindi or Hinglish words beside each decision. Freelancers can check changes before agreeing on a price.
 
-[![CI](https://github.com/18-aman/briefready/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/18-aman/briefready/actions/workflows/ci.yml) · [Test evidence](#tests) · [Still story](docs/table/quiet.md) · [4.0 walkthrough](CLARITY.md)
+<p align="center">
+  <a href="https://github.com/18-aman/briefready/actions/workflows/ci.yml">
+    <img src="https://github.com/18-aman/briefready/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
+  </a>
+  <a href="#tests">
+    <img src="https://img.shields.io/badge/Test-Evidence-22C55E?logo=vitest&logoColor=white" alt="Test evidence">
+  </a>
+  <a href="docs/table/quiet.md">
+    <img src="https://img.shields.io/badge/Read-Still_Story-64748B?logo=markdown&logoColor=white" alt="Still story">
+  </a>
+  <a href="CLARITY.md">
+    <img src="https://img.shields.io/badge/Walkthrough-4.0-8B5CF6?logo=readthedocs&logoColor=white" alt="4.0 walkthrough">
+  </a>
+</p>
 
 ## 01　How much would you charge for “Book a table”?
 
